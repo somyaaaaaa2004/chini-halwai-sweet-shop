@@ -1,0 +1,85 @@
+Create a full-stack modern eCommerce website using Next.js + Tailwind CSS + Three.js.
+
+Features:
+- 3D homepage with floating sweets in side and a big sweet shop banner in background and  theme of full website should be in pastel color  
+- Product listing (250+ items)
+- Dynamic product images (AI generated but it should be very real product name and photo should match no empty blocks . In every there should be a photo. ) 
+- Categories: Ladoo, Barfi, Kaju, Namkeen, Gift Boxes
+- Cart system
+- Responsive design
+- Admin panel (basic)
+- SEO optimized
+
+Brand Details:
+- Name: Chini Halwai 
+- Founded: 1983
+- Founder: Kishanlal Mangal Ji
+- Proprietor: Amit Mangal
+- Location: Station Road, Morena (M.P.)
+- Contact: +91 94251-21297, +91 6266432105
+
+Use modern UI with glassmorphism and 3D effects.   import fs from "fs";
+
+const categories = ["Ladoo", "Barfi", "Kaju", "Namkeen", "Gift Box"];
+
+const products = [];
+
+for (let i = 1; i <= 250; i++) {
+  const category = categories[Math.floor(Math.random() * categories.length)];
+
+  products.push({
+    id: i,
+    name: `${category} Special ${i}`,
+    price: Math.floor(Math.random() * 500) + 200,
+    category,
+    image: `https://image.pollinations.ai/prompt/${category} indian sweet premium ${i}`
+  });
+}
+
+fs.writeFileSync("products.json", JSON.stringify(products, null, 2));
+console.log("Products generated!"); 
+Create a stunning 3D homepage using Three.js:
+
+- Floating sweets (ladoo, barfi shapes)
+-  lighting 
+- Smooth camera movement
+- Animated brand title "Chini Halwai Since 1983" 
+- Add call-to-action button "Order Now"
+
+Use dark luxury theme with gold accents.
+Create a product grid page:
+
+- Show 250+ products from products.json
+- Card design with hover animation
+- Show image, name, price
+- Add "Add to Cart" button
+- Lazy load images
+- Add category filters
+Enhance product images using AI:
+
+- Add lighting effects
+- Make sweets look glossy and premium
+- Ensure each product image is unique
+- Use dynamic URLs so no duplicate images appear
+Create an About section:
+
+- "Serving since 1983"
+- Founder: Kishanlal Mangal Ji
+- Proprietor: Amit Mangal
+- Add story of traditional sweets making
+- Add location and contact details
+- Use elegant typography
+Create cart functionality:
+
+- Add/remove items
+- Show total price
+- Store cart in local storage
+- Add checkout button (dummy)
+Improve UI:
+
+- Glass morphism cards 
+- gradient buttons 
+- Smooth animations (Framer Motion)
+- Hover effects on sweets
+- Add subtle particle background . 
+add the attached photo for logo .

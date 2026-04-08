@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Chini Halwai Sweet Shop"
+version = "1.0.0"
+id = "artifacts/chini-halwai"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22641
+
+[services.development]
+run = "pnpm --filter @workspace/chini-halwai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/chini-halwai", "run", "build" ]
+publicDir = "artifacts/chini-halwai/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22641"
+BASE_PATH = "/"
