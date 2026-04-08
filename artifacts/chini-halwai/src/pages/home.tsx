@@ -10,6 +10,10 @@ import { ArrowRight, Star, Heart, Award, Clock } from "lucide-react";
 import shopImage from "@assets/WhatsApp_Image_2026-04-08_at_4.58.55_PM_(1)_1775665025198.jpeg";
 import heroImage from "@assets/image_430x256_687df46993b31_1775667953916.jpg";
 import ladooCollage from "@assets/58f5a7da-2b2c-47bc-bc0f-21209af84abd_1775667834759.png";
+import barfiImage from "@assets/Kaju-Elaichi-Barfi-1-Phablet_1775668636179.jpg";
+import kajuImage from "@assets/61uYpZD-0kL_1775668505574.jpg";
+import namkeenImage from "@assets/og-1532719689_1775668587134.jpg";
+import giftBoxImage from "@assets/81wgTNxgecL_1775668496274.jpg";
 
 export default function Home() {
   const { data: featuredData, isLoading } = useGetFeaturedProducts();
@@ -20,31 +24,36 @@ export default function Home() {
       name: "Ladoo",
       image: ladooCollage,
       desc: "50+ varieties",
-      color: "from-orange-400/60",
+      color: "from-orange-500/50",
+      objectPos: "center",
     },
     {
       name: "Barfi",
-      image: "https://image.pollinations.ai/prompt/premium%20indian%20barfi%20kaju%20katli%20milk%20sweet%20glossy%20silver%20traditional?width=500&height=500&seed=barfi99&nologo=true",
+      image: barfiImage,
       desc: "45+ varieties",
-      color: "from-yellow-400/60",
+      color: "from-yellow-500/40",
+      objectPos: "center",
     },
     {
       name: "Kaju",
-      image: "https://image.pollinations.ai/prompt/kaju%20katli%20cashew%20diamond%20indian%20sweet%20premium%20silver%20leaf%20glossy?width=500&height=500&seed=kaju77&nologo=true",
+      image: kajuImage,
       desc: "45+ varieties",
-      color: "from-amber-300/60",
+      color: "from-amber-400/40",
+      objectPos: "center top",
     },
     {
       name: "Namkeen",
-      image: "https://image.pollinations.ai/prompt/indian%20namkeen%20snacks%20bhujia%20mixture%20crispy%20sev%20premium%20platter?width=500&height=500&seed=namkeen55&nologo=true",
+      image: namkeenImage,
       desc: "51+ varieties",
-      color: "from-red-400/60",
+      color: "from-yellow-600/40",
+      objectPos: "center",
     },
     {
       name: "Gift Box",
-      image: "https://image.pollinations.ai/prompt/indian%20sweet%20gift%20box%20diwali%20hamper%20premium%20festive%20traditional%20luxury?width=500&height=500&seed=gift88&nologo=true",
+      image: giftBoxImage,
       desc: "50+ collections",
-      color: "from-rose-400/60",
+      color: "from-purple-500/40",
+      objectPos: "center",
     },
   ];
 
@@ -200,7 +209,7 @@ export default function Home() {
                 >
                   {/* Circle image container */}
                   <div className="relative w-36 h-36 md:w-44 md:h-44 rounded-full overflow-hidden shadow-xl border-4 border-white group-hover:border-amber-400 transition-colors duration-300 mb-4">
-                    <CategoryImage src={cat.image} alt={cat.name} name={cat.name} />
+                    <CategoryImage src={cat.image} alt={cat.name} name={cat.name} objectPos={cat.objectPos} />
                     {/* Gradient overlay at bottom for text depth */}
                     <div className={`absolute inset-0 bg-gradient-to-t ${cat.color} to-transparent opacity-40 group-hover:opacity-20 transition-opacity duration-300`} />
                   </div>
@@ -309,7 +318,7 @@ export default function Home() {
 }
 
 /* ── Resilient category image with fallback ── */
-function CategoryImage({ src, alt, name }: { src: string; alt: string; name: string }) {
+function CategoryImage({ src, alt, name, objectPos = "center" }: { src: string; alt: string; name: string; objectPos?: string }) {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
 
@@ -326,6 +335,7 @@ function CategoryImage({ src, alt, name }: { src: string; alt: string; name: str
         src={error ? fallback : src}
         alt={alt}
         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+        style={{ objectPosition: objectPos }}
         initial={{ opacity: 0 }}
         animate={{ opacity: loaded ? 1 : 0 }}
         transition={{ duration: 0.5 }}
