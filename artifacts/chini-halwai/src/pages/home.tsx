@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { ThreeHero } from "@/components/ThreeHero";
@@ -7,88 +8,146 @@ import { products as staticProducts } from "@/data/products";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Star, Heart, Award, Clock } from "lucide-react";
 import shopImage from "@assets/WhatsApp_Image_2026-04-08_at_4.58.55_PM_(1)_1775665025198.jpeg";
+import heroImage from "@assets/image_430x256_687df46993b31_1775667953916.jpg";
+import ladooCollage from "@assets/58f5a7da-2b2c-47bc-bc0f-21209af84abd_1775667834759.png";
 
 export default function Home() {
-  // Use API if available, otherwise fallback to static data
   const { data: featuredData, isLoading } = useGetFeaturedProducts();
   const featured = featuredData || staticProducts.filter(p => p.featured).slice(0, 4);
 
   const categories = [
-    { name: "Ladoo", image: "https://image.pollinations.ai/prompt/premium%20indian%20ladoo%20sweet%20glossy%20traditional%20handmade?width=400&height=400&seed=cat1&nologo=true" },
-    { name: "Barfi", image: "https://image.pollinations.ai/prompt/premium%20indian%20barfi%20sweet%20glossy%20traditional%20handmade?width=400&height=400&seed=cat2&nologo=true" },
-    { name: "Kaju", image: "https://image.pollinations.ai/prompt/premium%20indian%20kaju%20sweet%20glossy%20traditional%20handmade?width=400&height=400&seed=cat3&nologo=true" },
-    { name: "Namkeen", image: "https://image.pollinations.ai/prompt/premium%20indian%20namkeen%20glossy%20traditional%20handmade?width=400&height=400&seed=cat4&nologo=true" },
-    { name: "Gift Box", image: "https://image.pollinations.ai/prompt/premium%20indian%20sweet%20gift%20box%20glossy%20traditional%20handmade?width=400&height=400&seed=cat5&nologo=true" },
+    {
+      name: "Ladoo",
+      image: ladooCollage,
+      desc: "50+ varieties",
+      color: "from-orange-400/60",
+    },
+    {
+      name: "Barfi",
+      image: "https://image.pollinations.ai/prompt/premium%20indian%20barfi%20kaju%20katli%20milk%20sweet%20glossy%20silver%20traditional?width=500&height=500&seed=barfi99&nologo=true",
+      desc: "45+ varieties",
+      color: "from-yellow-400/60",
+    },
+    {
+      name: "Kaju",
+      image: "https://image.pollinations.ai/prompt/kaju%20katli%20cashew%20diamond%20indian%20sweet%20premium%20silver%20leaf%20glossy?width=500&height=500&seed=kaju77&nologo=true",
+      desc: "45+ varieties",
+      color: "from-amber-300/60",
+    },
+    {
+      name: "Namkeen",
+      image: "https://image.pollinations.ai/prompt/indian%20namkeen%20snacks%20bhujia%20mixture%20crispy%20sev%20premium%20platter?width=500&height=500&seed=namkeen55&nologo=true",
+      desc: "51+ varieties",
+      color: "from-red-400/60",
+    },
+    {
+      name: "Gift Box",
+      image: "https://image.pollinations.ai/prompt/indian%20sweet%20gift%20box%20diwali%20hamper%20premium%20festive%20traditional%20luxury?width=500&height=500&seed=gift88&nologo=true",
+      desc: "50+ collections",
+      color: "from-rose-400/60",
+    },
   ];
 
   return (
     <div className="flex flex-col min-h-screen">
-      {/* Hero Section */}
-      <section className="relative h-[90vh] min-h-[600px] flex items-center justify-center overflow-hidden">
+      {/* ── HERO SECTION with full-screen background ── */}
+      <section className="relative h-[92vh] min-h-[600px] flex items-center justify-center overflow-hidden">
+        {/* Background image layer */}
+        <div className="absolute inset-0 -z-20">
+          <img
+            src={heroImage}
+            alt="Chini Halwai Sweet Shop"
+            className="w-full h-full object-cover object-center"
+          />
+        </div>
+
+        {/* Multi-layer gradient overlay for readability */}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/35 to-black/70" />
+        {/* Subtle blur to push image back */}
+        <div className="absolute inset-0 -z-10 backdrop-blur-[1.5px]" />
+
+        {/* Floating sweets canvas on top */}
         <ThreeHero />
-        
-        {/* Subtle overlay for better text readability */}
-        <div className="absolute inset-0 bg-background/40 backdrop-blur-[2px] pointer-events-none" />
-        
+
+        {/* Hero content */}
         <div className="container relative z-10 mx-auto px-4 text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            transition={{ duration: 0.9, ease: "easeOut" }}
             className="max-w-3xl mx-auto"
           >
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.3, duration: 0.8 }}
-              className="mb-4 inline-block bg-background/60 backdrop-blur-md px-6 py-2 rounded-full border border-primary/30"
+              className="mb-5 inline-block bg-white/10 backdrop-blur-md px-6 py-2 rounded-full border border-white/30"
             >
-              <span className="text-secondary font-medium tracking-widest uppercase text-sm">
+              <span className="text-amber-200 font-semibold tracking-widest uppercase text-sm drop-shadow">
                 Authentic Taste of Morena
               </span>
             </motion.div>
-            
-            <h1 className="text-5xl md:text-7xl font-serif font-bold text-foreground mb-6 leading-tight drop-shadow-sm">
-              <span className="text-primary block mb-2">Chini Halwai</span>
-              <motion.span 
+
+            <h1 className="text-5xl md:text-7xl font-serif font-bold leading-tight drop-shadow-lg mb-4">
+              <span className="text-amber-300 block mb-1 drop-shadow-md">Chini Halwai</span>
+              <motion.span
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.8, duration: 1 }}
-                className="text-3xl md:text-5xl text-foreground/80 font-normal italic"
+                className="text-3xl md:text-5xl text-white/90 font-normal italic"
               >
                 Since 1983
               </motion.span>
             </h1>
-            
-            <p className="text-lg md:text-xl text-foreground/80 mb-10 max-w-2xl mx-auto font-medium bg-background/30 backdrop-blur-sm p-4 rounded-xl">
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6, duration: 0.8 }}
+              className="text-lg md:text-xl text-white/90 mb-10 max-w-2xl mx-auto font-medium drop-shadow"
+            >
               Experience the richness of tradition with every bite. Handcrafted sweets made with pure ghee and generations of love.
-            </p>
-            
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button asChild size="lg" className="text-lg px-8 py-6 rounded-full bg-secondary hover:bg-secondary/90 shadow-xl shadow-secondary/20">
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1, duration: 0.6 }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+            >
+              <Button
+                asChild
+                size="lg"
+                className="text-lg px-8 py-6 rounded-full bg-amber-500 hover:bg-amber-400 text-white shadow-2xl shadow-amber-500/40 border-none font-bold"
+              >
                 <Link href="/products">Shop Sweets Now</Link>
               </Button>
-              <Button asChild variant="outline" size="lg" className="text-lg px-8 py-6 rounded-full bg-background/80 backdrop-blur-md border-primary/50 hover:bg-primary/10">
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="text-lg px-8 py-6 rounded-full bg-white/15 backdrop-blur-md border-white/40 text-white hover:bg-white/25 font-semibold"
+              >
                 <Link href="/about">Our Heritage</Link>
               </Button>
-            </div>
+            </motion.div>
           </motion.div>
         </div>
-        
+
         {/* Scroll indicator */}
-        <motion.div 
+        <motion.div
           animate={{ y: [0, 10, 0] }}
           transition={{ repeat: Infinity, duration: 2 }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 text-primary"
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/60 z-10"
         >
-          <div className="w-[30px] h-[50px] rounded-full border-2 border-primary flex items-start justify-center p-2">
-            <div className="w-1 h-3 bg-primary rounded-full" />
+          <div className="w-[30px] h-[50px] rounded-full border-2 border-white/50 flex items-start justify-center p-2">
+            <div className="w-1 h-3 bg-white/70 rounded-full" />
           </div>
         </motion.div>
       </section>
 
-      {/* Features/Trust Badges */}
-      <section className="py-12 bg-white/50 border-y border-border/50 backdrop-blur-md relative z-20">
+      {/* ── TRUST BADGES ── */}
+      <section className="py-12 bg-white/80 border-y border-border/30 backdrop-blur-md relative z-20">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             {[
@@ -97,45 +156,59 @@ export default function Home() {
               { icon: Award, title: "Legacy Brand", desc: "Serving since 1983" },
               { icon: Clock, title: "Fresh Every Day", desc: "Prepared daily" },
             ].map((feature, i) => (
-              <div key={i} className="flex flex-col items-center">
-                <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-3">
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 15 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="flex flex-col items-center"
+              >
+                <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-3 shadow-sm">
                   <feature.icon className="w-6 h-6" />
                 </div>
                 <h3 className="font-bold text-foreground mb-1">{feature.title}</h3>
                 <p className="text-sm text-muted-foreground">{feature.desc}</p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Shop Categories */}
+      {/* ── SHOP CATEGORIES (circular with real images) ── */}
       <section className="py-24 bg-background relative z-20">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-5xl font-serif font-bold text-foreground mb-4">Discover Our Specialties</h2>
-            <div className="w-24 h-1 bg-primary mx-auto rounded-full mb-6"></div>
+            <div className="w-24 h-1 bg-primary mx-auto rounded-full mb-6" />
             <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
               From melt-in-mouth barfis to crispy namkeens, explore our wide range of traditional delights.
             </p>
           </div>
-          
-          <div className="flex flex-wrap justify-center gap-6 md:gap-8">
+
+          <div className="flex flex-wrap justify-center gap-8 md:gap-12">
             {categories.map((cat, i) => (
               <Link key={cat.name} href={`/products?category=${encodeURIComponent(cat.name)}`}>
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  whileHover={{ y: -10 }}
-                  className="flex flex-col items-center group cursor-pointer"
+                  transition={{ delay: i * 0.1, duration: 0.5 }}
+                  whileHover={{ y: -8, scale: 1.04 }}
+                  className="flex flex-col items-center cursor-pointer group"
+                  data-testid={`category-card-${cat.name.toLowerCase().replace(' ', '-')}`}
                 >
-                  <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-background shadow-lg shadow-primary/10 mb-4 group-hover:border-primary transition-colors relative">
-                    <img src={cat.image} alt={cat.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors" />
+                  {/* Circle image container */}
+                  <div className="relative w-36 h-36 md:w-44 md:h-44 rounded-full overflow-hidden shadow-xl border-4 border-white group-hover:border-amber-400 transition-colors duration-300 mb-4">
+                    <CategoryImage src={cat.image} alt={cat.name} name={cat.name} />
+                    {/* Gradient overlay at bottom for text depth */}
+                    <div className={`absolute inset-0 bg-gradient-to-t ${cat.color} to-transparent opacity-40 group-hover:opacity-20 transition-opacity duration-300`} />
                   </div>
-                  <h3 className="font-serif font-bold text-xl text-foreground group-hover:text-primary transition-colors">{cat.name}</h3>
+
+                  <h3 className="font-serif font-bold text-xl text-foreground group-hover:text-primary transition-colors">
+                    {cat.name}
+                  </h3>
+                  <p className="text-sm text-muted-foreground mt-1">{cat.desc}</p>
                 </motion.div>
               </Link>
             ))}
@@ -143,13 +216,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Featured Products */}
+      {/* ── FEATURED PRODUCTS ── */}
       <section className="py-24 bg-muted/30 relative z-20">
         <div className="container mx-auto px-4">
           <div className="flex justify-between items-end mb-12">
             <div>
               <h2 className="text-3xl md:text-5xl font-serif font-bold text-foreground mb-4">Bestsellers</h2>
-              <div className="w-24 h-1 bg-accent mx-auto md:mx-0 rounded-full mb-4"></div>
+              <div className="w-24 h-1 bg-accent mx-0 rounded-full mb-4" />
               <p className="text-muted-foreground max-w-xl">Our most loved creations that have won hearts across generations.</p>
             </div>
             <Button asChild variant="ghost" className="hidden md:flex hover:text-primary">
@@ -158,11 +231,11 @@ export default function Home() {
               </Link>
             </Button>
           </div>
-          
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
             {isLoading ? (
               Array(4).fill(0).map((_, i) => (
-                <div key={i} className="h-80 bg-card animate-pulse rounded-2xl"></div>
+                <div key={i} className="h-80 bg-gradient-to-br from-rose-100 via-amber-50 to-yellow-100 animate-pulse rounded-2xl" />
               ))
             ) : (
               featured.map((product, i) => (
@@ -170,22 +243,20 @@ export default function Home() {
               ))
             )}
           </div>
-          
+
           <div className="mt-10 text-center md:hidden">
             <Button asChild variant="outline">
-              <Link href="/products">
-                View All Sweets
-              </Link>
+              <Link href="/products">View All Sweets</Link>
             </Button>
           </div>
         </div>
       </section>
 
-      {/* Shop Showcase & About Snippet */}
+      {/* ── SHOP SHOWCASE ── */}
       <section className="py-24 relative z-20 bg-background overflow-hidden">
         <div className="container mx-auto px-4">
           <div className="flex flex-col lg:flex-row items-center gap-16">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -193,9 +264,9 @@ export default function Home() {
               className="lg:w-1/2 relative"
             >
               <div className="relative rounded-3xl overflow-hidden shadow-2xl border-8 border-white">
-                <img 
-                  src={shopImage} 
-                  alt="Chini Halwai Shop Interior" 
+                <img
+                  src={shopImage}
+                  alt="Chini Halwai Shop Interior"
                   className="w-full h-auto object-cover aspect-[4/3]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-8">
@@ -205,13 +276,11 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-              
-              {/* Decorative elements */}
-              <div className="absolute -top-10 -left-10 w-40 h-40 bg-primary/20 rounded-full blur-3xl -z-10"></div>
-              <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-accent/20 rounded-full blur-3xl -z-10"></div>
+              <div className="absolute -top-10 -left-10 w-40 h-40 bg-primary/20 rounded-full blur-3xl -z-10" />
+              <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-accent/20 rounded-full blur-3xl -z-10" />
             </motion.div>
-            
-            <motion.div 
+
+            <motion.div
               initial={{ opacity: 0, x: 50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -220,15 +289,14 @@ export default function Home() {
             >
               <h2 className="text-sm font-bold tracking-widest text-primary uppercase mb-2">Our Heritage</h2>
               <h3 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-6 leading-tight">
-                A Legacy of Purity & Taste
+                A Legacy of Purity &amp; Taste
               </h3>
               <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
                 Founded in 1983 by the visionary Kishanlal Mangal Ji, Chini Halwai began as a modest sweet shop with a simple philosophy: "Never compromise on purity."
               </p>
               <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-                Today, managed by Amit Mangal, we continue this golden legacy. Every laddu rolled and every barfi cut in our kitchen carries the exact same authentic taste that has been a part of Morena's celebrations for over four decades.
+                Today, managed by Amit Mangal, we continue this golden legacy. Every laddu rolled and every barfi cut in our kitchen carries the exact same authentic taste that has been part of Morena's celebrations for over four decades.
               </p>
-              
               <Button asChild size="lg" className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground px-8">
                 <Link href="/about">Read Our Full Story</Link>
               </Button>
@@ -237,5 +305,33 @@ export default function Home() {
         </div>
       </section>
     </div>
+  );
+}
+
+/* ── Resilient category image with fallback ── */
+function CategoryImage({ src, alt, name }: { src: string; alt: string; name: string }) {
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState(false);
+
+  const fallback = `https://image.pollinations.ai/prompt/${encodeURIComponent(
+    `premium indian ${name.toLowerCase()} sweet traditional festive colorful platter`
+  )}?width=400&height=400&nologo=true`;
+
+  return (
+    <>
+      {!loaded && (
+        <div className="absolute inset-0 bg-gradient-to-br from-amber-100 to-rose-100 animate-pulse" />
+      )}
+      <motion.img
+        src={error ? fallback : src}
+        alt={alt}
+        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: loaded ? 1 : 0 }}
+        transition={{ duration: 0.5 }}
+        onLoad={() => setLoaded(true)}
+        onError={() => { setError(true); setLoaded(true); }}
+      />
+    </>
   );
 }
