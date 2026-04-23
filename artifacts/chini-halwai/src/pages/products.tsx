@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { useListProducts, useListCategories } from "@workspace/api-client-react";
+import { useListProducts, useListCategories, Product, Category } from "@workspace/api-client-react";
 import { products as staticProducts } from "@/data/products";
 import { ProductCard } from "@/components/ProductCard";
 import { Input } from "@/components/ui/input";
@@ -29,19 +29,28 @@ export default function Products() {
     limit
   };
   
-  const { data: productsData, isLoading } = useListProducts(params, {
-    query: {
-      enabled: true,
-      // we don't have queryKey export directly imported yet, but tanstack query will just use the URL
-    }
-  });
+  const { data: productsData, isLoading } = useListProducts(params);
+  const productsFromObject =
+    typeof productsData === "object" &&
+    productsData !== null &&
+    "products" in productsData &&
+    Array.isArray((productsData as { products?: unknown }).products)
+      ? ((productsData as { products: Product[] }).products ?? [])
+      : [];
+  const normalizedProducts: Product[] = Array.isArray(productsData)
+    ? productsData
+    : productsFromObject;
+  const normalizedTotalPages =
+    typeof (productsData as { totalPages?: unknown } | null | undefined)?.totalPages === "number"
+      ? ((productsData as { totalPages: number }).totalPages ?? 1)
+      : 1;
 
   // Fallback to static data
-  let displayProducts = productsData?.products || [];
-  let totalPages = productsData?.totalPages || 1;
+  let displayProducts = normalizedProducts;
+  let totalPages = normalizedTotalPages;
 
-  if (!productsData && !isLoading) {
-    let filtered = staticProducts;
+  if (displayProducts.length === 0 && !isLoading) {
+    let filtered = [...staticProducts];
     if (category !== "all") filtered = filtered.filter(p => p.category === category);
     if (debouncedSearch) {
       const q = debouncedSearch.toLowerCase();
@@ -59,7 +68,17 @@ export default function Products() {
     displayProducts = filtered.slice((page - 1) * limit, page * limit);
   }
 
-  const categories = categoriesData || [
+  const categoriesFromObject =
+    typeof categoriesData === "object" &&
+    categoriesData !== null &&
+    "categories" in categoriesData &&
+    Array.isArray((categoriesData as { categories?: unknown }).categories)
+      ? ((categoriesData as { categories: Category[] }).categories ?? [])
+      : [];
+  const normalizedCategories: Category[] = Array.isArray(categoriesData)
+    ? categoriesData
+    : categoriesFromObject;
+  const categories = normalizedCategories.length > 0 ? normalizedCategories : [
     { name: "Ladoo", count: 50 },
     { name: "Barfi", count: 50 },
     { name: "Kaju", count: 50 },

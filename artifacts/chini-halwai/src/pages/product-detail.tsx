@@ -15,13 +15,11 @@ export default function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
   const { addItem } = useCart();
 
-  const { data: apiProduct, isLoading } = useGetProduct(productId, {
-    query: {
-      enabled: !!productId,
-    }
-  });
+  const { data: apiProduct, isLoading } = useGetProduct(productId);
 
   const product = apiProduct || staticProducts.find((p) => p.id === productId);
+  const imageFallbackUrl =
+    "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Crect width='600' height='600' fill='%23fff7ed'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' font-size='54'%3E%F0%9F%8D%AC%3C/text%3E%3C/svg%3E";
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -89,6 +87,9 @@ export default function ProductDetail() {
                 src={product.imageUrl} 
                 alt={product.name} 
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
+                onError={(e) => {
+                  e.currentTarget.src = imageFallbackUrl;
+                }}
               />
               {product.featured && (
                 <div className="absolute top-6 left-6 bg-accent text-accent-foreground px-4 py-1.5 rounded-full text-sm font-bold shadow-lg">
@@ -104,6 +105,9 @@ export default function ProductDetail() {
                     src={product.imageUrl} 
                     alt={`${product.name} view ${i}`} 
                     className="w-full h-full object-cover" 
+                    onError={(e) => {
+                      e.currentTarget.src = imageFallbackUrl;
+                    }}
                   />
                 </div>
               ))}

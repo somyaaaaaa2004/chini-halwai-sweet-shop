@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { Product } from "@workspace/api-client-react";
 import { useCart } from "@/hooks/use-cart";
@@ -6,32 +6,90 @@ import { Button } from "@/components/ui/button";
 import { ShoppingBag, Plus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
+import ladooImage from "@assets/58f5a7da-2b2c-47bc-bc0f-21209af84abd_1775667834759.png";
+import barfiImage from "@assets/Kaju-Elaichi-Barfi-1-Phablet_1775668636179.jpg";
+import kajuImage from "@assets/61uYpZD-0kL_1775668505574.jpg";
+import namkeenImage from "@assets/og-1532719689_1775668587134.jpg";
+import giftBoxImage from "@assets/81wgTNxgecL_1775668496274.jpg";
 
 interface ProductCardProps {
   product: Product;
   index?: number;
 }
 
-function buildFallbackUrl(name: string): string {
-  const encoded = encodeURIComponent(
-    `${name} indian sweet premium glossy handmade traditional festive`
+const INLINE_PLACEHOLDER =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff7ed"/>
+          <stop offset="100%" stop-color="#fde68a"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="400" fill="url(#g)"/>
+      <circle cx="200" cy="185" r="56" fill="#f59e0b" opacity="0.25"/>
+      <text x="200" y="200" text-anchor="middle" font-size="56">🍬</text>
+      <text x="200" y="255" text-anchor="middle" font-size="20" fill="#7c2d12" font-family="Arial, sans-serif">Sweet image</text>
+    </svg>`,
   );
-  return `https://image.pollinations.ai/prompt/${encoded}?width=400&height=400&nologo=true`;
+
+function getCategoryFallback(category: string): string {
+  const normalized = category.toLowerCase();
+  if (normalized.includes("barfi")) return barfiImage;
+  if (normalized.includes("kaju")) return kajuImage;
+  if (normalized.includes("namkeen")) return namkeenImage;
+  if (normalized.includes("gift")) return giftBoxImage;
+  return ladooImage;
 }
 
-function ProductImage({ src, alt, name }: { src: string; alt: string; name: string }) {
+function ProductImage({
+  src,
+  alt,
+  name,
+  category,
+}: {
+  src: string;
+  alt: string;
+  name: string;
+  category: string;
+}) {
   const [loaded, setLoaded] = useState(false);
-  const [error, setError] = useState(false);
-  const [triedFallback, setTriedFallback] = useState(false);
+  const candidates = useMemo(() => {
+    const list = [
+      typeof src === "string" ? src.trim() : "",
+      getCategoryFallback(category),
+      INLINE_PLACEHOLDER,
+    ].filter((item) => item.length > 0);
+    return Array.from(new Set(list));
+  }, [src, category]);
+  const [candidateIndex, setCandidateIndex] = useState(0);
+  const currentSrc = candidates[candidateIndex] ?? INLINE_PLACEHOLDER;
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setLoaded(false);
+    setFailed(false);
+    setCandidateIndex(0);
+  }, [src, name, category]);
+
+  useEffect(() => {
+    if (loaded) return;
+    const timer = setTimeout(() => {
+      setLoaded(true);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [loaded, currentSrc]);
 
   const handleError = () => {
-    if (!triedFallback) {
-      setTriedFallback(true);
-      setError(true);
+    if (candidateIndex < candidates.length - 1) {
+      setLoaded(false);
+      setCandidateIndex((prev) => prev + 1);
+      return;
     }
+    setFailed(true);
+    setLoaded(true);
   };
-
-  const currentSrc = error && !triedFallback ? src : error ? buildFallbackUrl(name) : src;
 
   return (
     <div className="relative w-full h-full bg-muted/40">
@@ -55,7 +113,7 @@ function ProductImage({ src, alt, name }: { src: string; alt: string; name: stri
 
       {/* Actual image */}
       <motion.img
-        key={error ? "fallback" : "original"}
+        key={currentSrc}
         src={currentSrc}
         alt={alt}
         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
@@ -66,6 +124,11 @@ function ProductImage({ src, alt, name }: { src: string; alt: string; name: stri
         onLoad={() => setLoaded(true)}
         onError={handleError}
       />
+      {failed && (
+        <div className="absolute bottom-2 left-2 rounded bg-background/80 px-2 py-1 text-xs text-muted-foreground">
+          placeholder image
+        </div>
+      )}
     </div>
   );
 }
@@ -101,6 +164,7 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
               src={product.imageUrl}
               alt={product.name}
               name={product.name}
+              category={product.category}
             />
 
             {product.featured && (

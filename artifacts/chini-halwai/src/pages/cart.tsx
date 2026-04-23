@@ -34,6 +34,8 @@ export default function Cart() {
   const [_, setLocation] = useLocation();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(false);
+  const imageFallbackUrl =
+    "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Crect width='240' height='240' fill='%23fff7ed'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' font-size='34'%3E%F0%9F%8D%AC%3C/text%3E%3C/svg%3E";
 
   const createOrder = useCreateOrder();
 
@@ -128,7 +130,14 @@ export default function Cart() {
                     className="flex flex-col sm:flex-row items-center gap-6 bg-card/40 backdrop-blur-sm p-4 rounded-2xl border border-border/50 shadow-sm"
                   >
                     <div className="w-full sm:w-32 aspect-square rounded-xl overflow-hidden flex-shrink-0 bg-muted">
-                      <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" />
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.src = imageFallbackUrl;
+                        }}
+                      />
                     </div>
                     
                     <div className="flex-1 text-center sm:text-left w-full">

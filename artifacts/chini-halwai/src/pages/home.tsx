@@ -17,7 +17,17 @@ import giftBoxImage from "@assets/81wgTNxgecL_1775668496274.jpg";
 
 export default function Home() {
   const { data: featuredData, isLoading } = useGetFeaturedProducts();
-  const featured = featuredData || staticProducts.filter(p => p.featured).slice(0, 4);
+  const fallbackFeatured = staticProducts.filter((p) => p.featured).slice(0, 4);
+  const nestedFeatured =
+    typeof featuredData === "object" &&
+    featuredData !== null &&
+    "products" in featuredData &&
+    Array.isArray((featuredData as { products?: unknown }).products)
+      ? (featuredData as { products: typeof fallbackFeatured }).products
+      : null;
+  const featured = Array.isArray(featuredData)
+    ? featuredData
+    : nestedFeatured ?? fallbackFeatured;
 
   const categories = [
     {

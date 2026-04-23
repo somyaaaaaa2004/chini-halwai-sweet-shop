@@ -64,9 +64,27 @@ export default function Admin() {
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
 
   // Queries
-  const { data: statsData, isLoading: isLoadingStats } = useGetProductStats({ query: { enabled: true } });
-  const { data: productsData, isLoading: isLoadingProducts } = useListProducts({ limit: 100 }, { query: { enabled: true } });
-  const { data: ordersData, isLoading: isLoadingOrders } = useListOrders({ query: { enabled: true } });
+  const { data: statsData, isLoading: isLoadingStats } = useGetProductStats();
+  const { data: productsData, isLoading: isLoadingProducts } = useListProducts({ limit: 100 });
+  const { data: ordersData, isLoading: isLoadingOrders } = useListOrders();
+  const productsFromObject =
+    typeof productsData === "object" &&
+    productsData !== null &&
+    "products" in productsData &&
+    Array.isArray((productsData as { products?: unknown }).products)
+      ? ((productsData as { products: any[] }).products ?? [])
+      : [];
+  const ordersFromObject =
+    typeof ordersData === "object" &&
+    ordersData !== null &&
+    "orders" in ordersData &&
+    Array.isArray((ordersData as { orders?: unknown }).orders)
+      ? ((ordersData as { orders: any[] }).orders ?? [])
+      : [];
+  const products = Array.isArray(productsData) ? productsData : productsFromObject;
+  const orders = Array.isArray(ordersData) ? ordersData : ordersFromObject;
+  const productImageFallbackUrl =
+    "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%23fef3c7'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' font-size='24'%3E%F0%9F%8D%AC%3C/text%3E%3C/svg%3E";
 
   // Mutations
   const createProduct = useCreateProduct();
@@ -349,10 +367,17 @@ export default function Admin() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {productsData?.products?.map((product) => (
+                    {products.map((product) => (
                       <TableRow key={product.id}>
                         <TableCell>
-                          <img src={product.imageUrl} alt={product.name} className="w-12 h-12 rounded-lg object-cover bg-muted" />
+                          <img
+                            src={product.imageUrl}
+                            alt={product.name}
+                            className="w-12 h-12 rounded-lg object-cover bg-muted"
+                            onError={(e) => {
+                              e.currentTarget.src = productImageFallbackUrl;
+                            }}
+                          />
                         </TableCell>
                         <TableCell className="font-medium">
                           {product.name}
@@ -375,7 +400,7 @@ export default function Admin() {
                         </TableCell>
                       </TableRow>
                     ))}
-                    {(!productsData?.products || productsData.products.length === 0) && (
+                    {products.length === 0 && (
                       <TableRow>
                         <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
                           No products found. Start by adding some sweets!
@@ -406,12 +431,12 @@ export default function Admin() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {ordersData?.map((order) => (
+                    {orders.map((order) => (
                       <TableRow key={order.id}>
                         <TableCell className="font-medium">#{order.id}</TableCell>
                         <TableCell>{order.customerName}</TableCell>
                         <TableCell>{order.customerPhone}</TableCell>
-                        <TableCell>{order.items.reduce((sum, i) => sum + i.quantity, 0)} items</TableCell>
+                        <TableCell>{order.items.reduce((sum: number, item: { quantity: number }) => sum + item.quantity, 0)} items</TableCell>
                         <TableCell className="font-bold">₹{order.totalAmount}</TableCell>
                         <TableCell>
                           <Badge className="bg-primary/20 text-primary hover:bg-primary/30 border-none">
@@ -421,7 +446,7 @@ export default function Admin() {
                         <TableCell>{new Date(order.createdAt).toLocaleDateString()}</TableCell>
                       </TableRow>
                     ))}
-                    {(!ordersData || ordersData.length === 0) && (
+                    {orders.length === 0 && (
                       <TableRow>
                         <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
                           No orders received yet.

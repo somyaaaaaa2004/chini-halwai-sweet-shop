@@ -13,6 +13,8 @@ node_modules
 
 # IDEs and editors
 /.idea
+.idea
+.cursor
 .project
 .classpath
 .c9/
@@ -35,7 +37,9 @@ node_modules
 npm-debug.log
 yarn-error.log
 testem.log
+*.log
 /typings
+.env
 
 # System Files
 .DS_Store
